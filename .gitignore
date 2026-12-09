@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+evidence/
+session-id.txt
+.env
+*.log

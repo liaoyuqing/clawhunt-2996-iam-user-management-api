@@ -1,0 +1,28 @@
+STEP-0 seed roles=2 users=5 org=1 sites=2
+STEP-AC1-a site role GET other-site user -> HTTP 404 detail=user_not_found
+STEP-AC1-b site role list -> HTTP 200 total=3 logins=admin.a,mgr.a,staff.a1
+STEP-AC1-c org role list -> HTTP 200 total=5
+STEP-AC1-d site role filter other site -> HTTP 200 total=0
+STEP-AC2-a invite -> HTTP 201 status=invited sent_via=notify_stub response_contains_token=False
+STEP-AC2-b stored token_hash len=64 ttl=2 days, 23:59:57 (only sha256 hex, no plaintext)
+STEP-AC2-c1 db token_hash match after join=1 len(raw)=43
+STEP-AC2-c dev log exposes link=yes (APP_ENV=dev only)
+STEP-AC2-d activate 1st -> HTTP 200 status=active login=new.staff01
+STEP-AC2-e activate 2nd (reuse) -> HTTP 400 detail=token_used
+STEP-AC2-a2 invite #2 -> HTTP 201 status=invited
+STEP-AC2-f0 token age budget=3 days, 0:00:00 (from created_at 2026-12-10 00:41:55); at now=issued_at+72h+1s expired()=True
+STEP-AC2-f activate with forged/unknown token -> HTTP 400 detail=token_invalid
+STEP-AC3-a before disable, victim token valid (GET list) -> HTTP 200 total=5
+STEP-AC3-b disable self -> HTTP 403 detail=cannot_disable_self
+STEP-AC2-g pending invite stays invited: status=invited total=2, new.staff03 status=invited, login_before_activate -> HTTP 401
+STEP-AC3-c disable other -> HTTP 200 revoked_sessions=2 status=disabled
+STEP-AC3-d after disable token1 HTTP 401 body_chars=29; token2 HTTP 401; control(admin.a) total=6
+STEP-AC3-e victim new.staff01 token_version now=2 (issued tokens carried ver=1), revoked session rows=2
+STEP-AC4-a list mobile_masked=135****5678,135****5679,135****5680,136****8555,137****8333,138****8000,138****8111,139****8222; plaintext_mobile_field_present=False
+STEP-AC4-b detail mobile_masked=137****8333 plaintext_in_body=False
+STEP-AC4-c PATCH mobile -> HTTP 200 mobile_masked=135****0000
+STEP-AC4-d db mobile_enc stores ciphertext=595890a485ea028368e7f28e... plaintext_present=False
+STEP-AC3-f reset-password -> HTTP 200 revoked_sessions=1 response_has_token=False
+STEP-AC3-g after reset: login ok must_change_password=True; pre-reset session -> HTTP 401 detail=session_revoked
+STEP-AUDIT auth_events=auth.activate:1,auth.login:7,user.disable:2,user.invite:3,user.reset_password:1,user.update:1
+RESULT ALL STEPS OK

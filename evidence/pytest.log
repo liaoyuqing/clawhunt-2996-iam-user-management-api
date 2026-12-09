@@ -1,0 +1,6 @@
+﻿...................                                                      [100%]
+============================== warnings summary ===============================
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+19 passed, 1 warning in 70.85s (0:01:10)
